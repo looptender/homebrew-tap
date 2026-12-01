@@ -7,23 +7,23 @@ class Looptender < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/looptender/looptender/releases/download/v0.3.0/keepgoing_0.3.0_darwin_arm64.tar.gz"
-      sha256 "9755e8a66db19e87b14fa1c4eaed2ae33960cf62da93be888d9fa20bd0574cf4"
+      url "https://github.com/looptender/looptender/releases/download/v0.4.0/keepgoing_0.4.0_darwin_arm64.tar.gz"
+      sha256 "82b07d69f8997a01e28211f2f072397a4a636b42c89b95861a859dc11bf7d4a7"
     end
     on_intel do
-      url "https://github.com/looptender/looptender/releases/download/v0.3.0/keepgoing_0.3.0_darwin_amd64.tar.gz"
-      sha256 "867b15d2a7628984b2faafbb8850e6f284ab2d6bebf2e5cbc462ad0ad5691d53"
+      url "https://github.com/looptender/looptender/releases/download/v0.4.0/keepgoing_0.4.0_darwin_amd64.tar.gz"
+      sha256 "f9d7c89dc5e30fde304a6cb33b94113a04b4e187c3b1ed3f2950c5a5fe614b50"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/looptender/looptender/releases/download/v0.3.0/keepgoing_0.3.0_linux_arm64.tar.gz"
-      sha256 "5c04f84edf767e8e9cddbc6fd1a26d169df8745d18682ea1fe9570f1286b658b"
+      url "https://github.com/looptender/looptender/releases/download/v0.4.0/keepgoing_0.4.0_linux_arm64.tar.gz"
+      sha256 "552b0e7583097d60428cbb67d416c96e7fadd5c914c196744442852b6cfac42e"
     end
     on_intel do
-      url "https://github.com/looptender/looptender/releases/download/v0.3.0/keepgoing_0.3.0_linux_amd64.tar.gz"
-      sha256 "8787e5d32431f82679d51e090e5ac9e6b4597e5f61f44a5a0d760e03926eb7da"
+      url "https://github.com/looptender/looptender/releases/download/v0.4.0/keepgoing_0.4.0_linux_amd64.tar.gz"
+      sha256 "65303161fceda03ba7e32287c538c35e650c334c9bd10f3fdf2f12deb5674bf7"
     end
   end
 
