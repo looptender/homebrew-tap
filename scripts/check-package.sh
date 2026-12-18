@@ -1,8 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-# This fixture installs/uninstalls packages only on an ephemeral hosted runner.
-# Refuse before the first Homebrew command on a developer's machine.
 if [[ "${GITHUB_ACTIONS:-}" != true || "${RUNNER_ENVIRONMENT:-}" != github-hosted ||
       "${GITHUB_REPOSITORY:-}" != looptender/homebrew-tap ||
       "${GITHUB_WORKSPACE:-}" != /Users/runner/work/* ]]; then
@@ -10,12 +8,13 @@ if [[ "${GITHUB_ACTIONS:-}" != true || "${RUNNER_ENVIRONMENT:-}" != github-hoste
   exit 2
 fi
 case "${1:-}" in
-  fresh|alias|upgrade|legacy-upgrade) mode="$1" ;;
-  *) echo 'Expected fresh, alias, upgrade or legacy-upgrade.' >&2; exit 2 ;;
+  fresh|alias|upgrade|upgrade-v03|legacy-upgrade) mode="$1" ;;
+  *) echo 'Expected fresh, alias, upgrade, upgrade-v03 or legacy-upgrade.' >&2; exit 2 ;;
 esac
 
+test "$(uname -s)" = Darwin
+test "$(uname -m)" = arm64
 brew --version
-uname -m
 
 baseline=cb3ff9ebdd4a4534042ef5bd070ad7c65b1d2c1e
 head="$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)"
@@ -37,7 +36,8 @@ check_receipt() {
 import json, sys
 with open(sys.argv[1]) as stream:
     receipt = json.load(stream)
-assert receipt['source']['tap'] == sys.argv[2], receipt['source']
+if receipt["source"]["tap"] != sys.argv[2]:
+    sys.exit("Unexpected receipt owner")
 PY
 }
 
@@ -46,11 +46,19 @@ case "$mode" in
     make_tap looptender "$head"
     requested="$canonical"
     if [[ "$mode" == alias ]]; then
-      # Homebrew 7 requires canonical-item trust before resolving an old name.
       brew trust --formula "$canonical"
       requested=looptender/tap/keepgoing
     fi
     brew install "$requested"
+    ;;
+  upgrade-v03)
+    make_tap looptender 792f0990399d4c7b911bcba84a2560d5c4c98dd8
+    brew install "$canonical"
+    check_receipt "$cellar/looptender/0.3.0/INSTALL_RECEIPT.json" looptender/tap
+    test "$("$prefix/bin/looptender" version)" = v0.3.0
+    test "$("$prefix/bin/keepgoing" version)" = v0.3.0
+    git -C "$repository/Library/Taps/looptender/homebrew-tap" checkout --quiet --detach "$head"
+    brew upgrade "$canonical"
     ;;
   upgrade|legacy-upgrade)
     owner=looptender
@@ -66,8 +74,6 @@ case "$mode" in
       make_tap looptender "$head"
       brew trust --formula "$canonical"
       before="$(shasum -a 256 "$old_receipt")"
-      # Homebrew 7.0.12 prints the owner refusal but returns zero. Require
-      # its specific diagnostic AND unchanged receipt/Cellar state below.
       migration_status=0
       brew migrate looptender/tap/keepgoing > "$RUNNER_TEMP/migration-refusal.log" 2>&1 || migration_status=$?
       echo "Unforced migration exit status: $migration_status"
@@ -75,7 +81,6 @@ case "$mode" in
       grep -F 'installed from connorburgess/tap' "$RUNNER_TEMP/migration-refusal.log"
       test "$(shasum -a 256 "$old_receipt")" = "$before"
       test ! -e "$cellar/looptender"
-      # Only this disposable fixture opts into the cross-owner migration.
       brew migrate --force looptender/tap/keepgoing
     fi
     brew upgrade "$canonical"
@@ -83,12 +88,12 @@ case "$mode" in
 esac
 
 brew test "$canonical"
-check_receipt "$cellar/looptender/0.3.0/INSTALL_RECEIPT.json" looptender/tap
+check_receipt "$cellar/looptender/0.5.0/INSTALL_RECEIPT.json" looptender/tap
 package_prefix="$(brew --prefix "$canonical")"
 test -L "$package_prefix/bin/looptender"
 test "$(readlink "$package_prefix/bin/looptender")" = keepgoing
-test "$("$prefix/bin/looptender" version)" = v0.3.0
-test "$("$prefix/bin/keepgoing" version)" = v0.3.0
+test "$("$prefix/bin/looptender" version)" = v0.5.0
+test "$("$prefix/bin/keepgoing" version)" = v0.5.0
 if [[ "$mode" == fresh ]]; then brew audit --strict --online "$canonical"; fi
 brew uninstall --force "$canonical"
 for executable in looptender keepgoing; do

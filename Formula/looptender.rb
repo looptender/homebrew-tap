@@ -1,29 +1,27 @@
 class Looptender < Formula
   desc "Keep long-running coding-agent loops going"
   homepage "https://github.com/looptender/looptender"
-  # The Sustainable Use License 1.0 is not on the SPDX list. v0.1.5 and every
-  # earlier release are Apache-2.0.
   license :cannot_represent
 
   on_macos do
     on_arm do
-      url "https://github.com/looptender/looptender/releases/download/v0.3.0/keepgoing_0.3.0_darwin_arm64.tar.gz"
-      sha256 "9755e8a66db19e87b14fa1c4eaed2ae33960cf62da93be888d9fa20bd0574cf4"
+      url "https://github.com/looptender/looptender/releases/download/v0.5.0/keepgoing_0.5.0_darwin_arm64.tar.gz"
+      sha256 "8731ef6ba3db3a1df44db0bbb001731ef3bb208550f63d329f47242c6a5ba881"
     end
     on_intel do
-      url "https://github.com/looptender/looptender/releases/download/v0.3.0/keepgoing_0.3.0_darwin_amd64.tar.gz"
-      sha256 "867b15d2a7628984b2faafbb8850e6f284ab2d6bebf2e5cbc462ad0ad5691d53"
+      url "https://github.com/looptender/looptender/releases/download/v0.5.0/keepgoing_0.5.0_darwin_amd64.tar.gz"
+      sha256 "d633f198b87ab1463c46297f1056f9ccaec63898d6551d92d618b369188d5af7"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/looptender/looptender/releases/download/v0.3.0/keepgoing_0.3.0_linux_arm64.tar.gz"
-      sha256 "5c04f84edf767e8e9cddbc6fd1a26d169df8745d18682ea1fe9570f1286b658b"
+      url "https://github.com/looptender/looptender/releases/download/v0.5.0/keepgoing_0.5.0_linux_arm64.tar.gz"
+      sha256 "15e8871fbb02369656462738f07e331579a159004a5f66ee37f1506787fef50c"
     end
     on_intel do
-      url "https://github.com/looptender/looptender/releases/download/v0.3.0/keepgoing_0.3.0_linux_amd64.tar.gz"
-      sha256 "8787e5d32431f82679d51e090e5ac9e6b4597e5f61f44a5a0d760e03926eb7da"
+      url "https://github.com/looptender/looptender/releases/download/v0.5.0/keepgoing_0.5.0_linux_amd64.tar.gz"
+      sha256 "959c1618390b23043116f52dcebbe3790ff0e19ba511d422aaac6d3428f3ee5a"
     end
   end
 
