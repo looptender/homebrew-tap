@@ -4,7 +4,7 @@
 
 `Formula/looptender.rb` and class `Looptender` are the canonical formula. `formula_renames.json` maps the unqualified old name `keepgoing` to `looptender`, as required for a same-tap rename. The rename metadata also resolves legacy install requests to that formula. Homebrew audit rejects an alias and rename entry for the same old name, so there is no duplicate `Aliases/keepgoing` file. Homebrew 7 requires explicitly trusting the canonical formula before resolving an old-name install; the fixture grants only that formula-scoped trust.
 
-The unchanged v0.2.0 archives contain `keepgoing`. Revision 1 installs that binary and adds a relative `looptender` executable symlink. The revision makes the existing release outdated for upgrade purposes; renaming a receipt alone does not add the executable symlink. Tests check both executable names and their common real path. License files, archive names and checksums remain unchanged.
+The original v0.2.0 archives contain `keepgoing`. Revision 1 installed that binary and added a relative `looptender` executable symlink. The revision made the existing release outdated for upgrade purposes. Renaming a receipt alone does not add the executable symlink. Tests check both executable names and their common real path. The v0.5.0 formula preserves this layout and pins the four macOS and Linux archives to the published [checksums](https://github.com/looptender/looptender/releases/download/v0.5.0/checksums.txt).
 
 Homebrew's `Formula#oldnames` uses the reverse rename mapping. `Formulary.tap_formula_name_type` resolves the old name through that mapping. `Migrator#from_same_tap_user?` checks installed receipt ownership; a `connorburgess/tap` receipt does not become a `looptender/tap` receipt merely because GitHub redirects a repository URL. No `tap_migrations.json` is added to the shared transferred tree.
 
@@ -18,12 +18,17 @@ The workflow creates a separate GitHub-hosted macOS arm64 runner for each scenar
 | --- | --- |
 | `fresh` | Install the canonical formula, test both executables, check the new receipt, run strict online audit, uninstall and check both command links are gone. |
 | `alias` | Trust only the canonical formula, then fresh install through `looptender/tap/keepgoing`, then verify the same canonical package, receipt, executable links and uninstall behavior. |
-| `upgrade` | Install actual v0.2.0 from the pre-rename formula under `looptender/tap`, verify its receipt and absent new command, switch the tap to the tested head, upgrade and assert the new revision/receipt, both commands and uninstall. |
-| `legacy-upgrade` | Install actual v0.2.0 under `connorburgess/tap`; assert cross-owner migration is refused without changing the receipt; trust only the canonical formula, explicitly force migration only on this disposable fixture, upgrade to revision 1, then verify canonical receipt, commands and uninstall. |
+| `upgrade` | Install actual v0.2.0 from the pre-rename formula under `looptender/tap`, verify its receipt and absent new command, switch the tap to the tested head, upgrade and assert the canonical v0.5.0 receipt, both commands and uninstall. |
+| `upgrade-v03` | Install the canonical v0.3.0 package from tap commit `792f0990399d4c7b911bcba84a2560d5c4c98dd8`, verify its receipt and both versions, switch to the tested head and upgrade to v0.5.0. |
+| `legacy-upgrade` | Install actual v0.2.0 under `connorburgess/tap` and trust only the canonical formula. Require an owner refusal and an unchanged receipt. Force migration only on this disposable fixture, upgrade to v0.5.0, then verify canonical receipt, commands and uninstall. |
+
+Each scenario requires a canonical v0.5.0 receipt, both commands reporting v0.5.0, the relative symlink, formula tests and clean removal. These checks do not exercise [saved-state upgrades](../README.md).
 
 All scenarios use real published archives and Homebrew-created receipts, not fabricated receipt JSON. They invoke version/help-only formula tests and no providers, loops or services. The forced legacy migration is fixture code, not an endorsed blanket command for an owner's installation. Homebrew 7.0.12 prints its cross-owner refusal while returning exit status zero. The fixture therefore requires the specific owner-refusal diagnostic, byte-identical original receipt and absent destination Cellar before permitting its explicit fixture-only migration; exit status alone is not treated as proof. The script checks migration refusal because Homebrew's dry-run path does not instantiate the migrator and therefore cannot prove its owner guard.
 
-## Evidence and limits
+## Historical v0.2.0 rename evidence and limits
+
+The results below cover the original four scenarios only. They provide no v0.5.0 installation or upgrade evidence.
 
 [Run 43646291288](https://github.com/looptender/homebrew-tap/actions/runs/43646291288) passed all four scenarios on head `bfd9d4c801babb9a3d48487f8f72554f67aeecca` against base `cb3ff9ebdd4a4534042ef5bd070ad7c65b1d2c1e`, using Homebrew 7.0.12 on macOS 15 arm64. Fresh install plus strict online audit, old-name installation with canonical-formula trust, same-tap v0.2.0 upgrade and explicit legacy-owner migration/upgrade all passed. Each scenario verified the new receipt, both executable links/version outputs, formula tests and uninstall cleanup.
 
