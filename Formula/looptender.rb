@@ -4,31 +4,32 @@ class Looptender < Formula
   license :cannot_represent
 
   on_macos do
+    depends_on macos: :ventura
+
     on_arm do
-      url "https://github.com/looptender/looptender/releases/download/v0.5.0/keepgoing_0.5.0_darwin_arm64.tar.gz"
-      sha256 "8731ef6ba3db3a1df44db0bbb001731ef3bb208550f63d329f47242c6a5ba881"
+      url "https://github.com/looptender/looptender/releases/download/v0.6.0/keepgoing_0.6.0_darwin_arm64.tar.gz"
+      sha256 "0d9a699ec5e7475c6457ebb14dd9ca3f619e5a542365ccbffd7c769634f6f1b5"
     end
     on_intel do
-      url "https://github.com/looptender/looptender/releases/download/v0.5.0/keepgoing_0.5.0_darwin_amd64.tar.gz"
-      sha256 "d633f198b87ab1463c46297f1056f9ccaec63898d6551d92d618b369188d5af7"
+      url "https://github.com/looptender/looptender/releases/download/v0.6.0/keepgoing_0.6.0_darwin_amd64.tar.gz"
+      sha256 "aa78992557b66d3af26b323e280a87e75eaf78648cd49519e9d830c06322f3ea"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/looptender/looptender/releases/download/v0.5.0/keepgoing_0.5.0_linux_arm64.tar.gz"
-      sha256 "15e8871fbb02369656462738f07e331579a159004a5f66ee37f1506787fef50c"
+      url "https://github.com/looptender/looptender/releases/download/v0.6.0/keepgoing_0.6.0_linux_arm64.tar.gz"
+      sha256 "46554a9aabc135339fa8bb23ab4817d0e274ac0bead2c2421ebceadb6874cb26"
     end
     on_intel do
-      url "https://github.com/looptender/looptender/releases/download/v0.5.0/keepgoing_0.5.0_linux_amd64.tar.gz"
-      sha256 "959c1618390b23043116f52dcebbe3790ff0e19ba511d422aaac6d3428f3ee5a"
+      url "https://github.com/looptender/looptender/releases/download/v0.6.0/keepgoing_0.6.0_linux_amd64.tar.gz"
+      sha256 "f973429749a631ad73093fa53f6aeb37e1259e2e30d40b0f557c9730079b9728"
     end
   end
 
   def install
     bin.install "keepgoing"
     bin.install_symlink "keepgoing" => "looptender"
-    # LICENSE and README.md are installed as metafiles.
     prefix.install "LICENSING.md", "THIRD_PARTY_NOTICES", "LICENSES"
   end
 
