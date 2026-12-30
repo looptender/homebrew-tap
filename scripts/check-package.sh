@@ -8,8 +8,8 @@ if [[ "${GITHUB_ACTIONS:-}" != true || "${RUNNER_ENVIRONMENT:-}" != github-hoste
   exit 2
 fi
 case "${1:-}" in
-  fresh|alias|upgrade|upgrade-v03|legacy-upgrade) mode="$1" ;;
-  *) echo 'Expected fresh, alias, upgrade, upgrade-v03 or legacy-upgrade.' >&2; exit 2 ;;
+  fresh|alias|upgrade|upgrade-v03|upgrade-v05|legacy-upgrade) mode="$1" ;;
+  *) echo 'Expected fresh, alias, upgrade, upgrade-v03, upgrade-v05 or legacy-upgrade.' >&2; exit 2 ;;
 esac
 
 test "$(uname -s)" = Darwin
@@ -51,12 +51,19 @@ case "$mode" in
     fi
     brew install "$requested"
     ;;
-  upgrade-v03)
-    make_tap looptender 792f0990399d4c7b911bcba84a2560d5c4c98dd8
+  upgrade-v03|upgrade-v05)
+    if [[ "$mode" == upgrade-v03 ]]; then
+      previous=0.3.0
+      previous_ref=792f0990399d4c7b911bcba84a2560d5c4c98dd8
+    else
+      previous=0.5.0
+      previous_ref=a12b85c18bc58aee51c97cd6ecb530ee8f971992
+    fi
+    make_tap looptender "$previous_ref"
     brew install "$canonical"
-    check_receipt "$cellar/looptender/0.3.0/INSTALL_RECEIPT.json" looptender/tap
-    test "$("$prefix/bin/looptender" version)" = v0.3.0
-    test "$("$prefix/bin/keepgoing" version)" = v0.3.0
+    check_receipt "$cellar/looptender/$previous/INSTALL_RECEIPT.json" looptender/tap
+    test "$("$prefix/bin/looptender" version)" = "v$previous"
+    test "$("$prefix/bin/keepgoing" version)" = "v$previous"
     git -C "$repository/Library/Taps/looptender/homebrew-tap" checkout --quiet --detach "$head"
     brew upgrade "$canonical"
     ;;
@@ -88,12 +95,12 @@ case "$mode" in
 esac
 
 brew test "$canonical"
-check_receipt "$cellar/looptender/0.5.0/INSTALL_RECEIPT.json" looptender/tap
+check_receipt "$cellar/looptender/0.6.0/INSTALL_RECEIPT.json" looptender/tap
 package_prefix="$(brew --prefix "$canonical")"
 test -L "$package_prefix/bin/looptender"
 test "$(readlink "$package_prefix/bin/looptender")" = keepgoing
-test "$("$prefix/bin/looptender" version)" = v0.5.0
-test "$("$prefix/bin/keepgoing" version)" = v0.5.0
+test "$("$prefix/bin/looptender" version)" = v0.6.0
+test "$("$prefix/bin/keepgoing" version)" = v0.6.0
 if [[ "$mode" == fresh ]]; then brew audit --strict --online "$canonical"; fi
 brew uninstall --force "$canonical"
 for executable in looptender keepgoing; do

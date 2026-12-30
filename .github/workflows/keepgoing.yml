@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [fresh, alias, upgrade, upgrade-v03, legacy-upgrade]
+        scenario: [fresh, alias, upgrade, upgrade-v03, upgrade-v05, legacy-upgrade]
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_ANALYTICS: "1"
